@@ -70,7 +70,7 @@ end)() then
 
 				do
 					pcall(function()
-						game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Night Hub", Text = "Loading Night Hub...", Duration = 5 })
+						game:GetService("StarterGui"):SetCore("SendNotification", { Title = "NhoiiiX Hub", Text = "Loading NhoiiiX Hub...", Duration = 5 })
 					end)
 
 					local v16
@@ -26531,9 +26531,10 @@ end)() then
 					end
 
 					v11 = v16.CreateWindow({
-						Title = "NIGHT HUB",
+						Title = "NhoiiiX Hub",
+						Logo = "rbxassetid://75850663384500",
 						SubTitle = "B L O X  F R U I T S",
-						Owner = "Night",
+						Owner = "NhoiiiX",
 						Version = "Z 1.0",
 						About = "Blox Fruits auto farm",
 						Discord = "discord.gg/VnHnDCTVCE",
@@ -30533,7 +30534,7 @@ end)() then
 						["Servers for the picked boss or island"] = "Server của boss / đảo đang chọn",
 						["Hop until a picked boss is up, then kill it"] = "Hop tới khi có boss đã chọn rồi giết",
 						["Moon, Mirage, Kitsune, raids"] = "Trăng, Mirage, Kitsune, raid",
-						["Night Hub server finder"] = "Bộ tìm server Night Hub",
+						["NhoiiiX Hub server finder"] = "Bộ tìm server NhoiiiX Hub",
 						["Stays once a picked boss is in this server"] = "Dừng hop khi server có boss đã chọn",
 						["Stays once a picked event is in this server"] = "Dừng hop khi server có sự kiện đã chọn",
 						["Optional, joins fresh servers sooner"] = "Không bắt buộc, vào server mới sớm hơn",
@@ -68583,7 +68584,7 @@ end)() then
 					if v19 then
 						return { Kind = tbl31.Activity(v19), Mode = "Compact", Title = v19, Value = v19 }
 					end
-					return { Kind = "Idle", Mode = "Idle", Title = "Night Hub" }
+					return { Kind = "Idle", Mode = "Idle", Title = "NhoiiiX Hub" }
 				end
 
 				tbl31.Detail = function()
@@ -68598,7 +68599,7 @@ end)() then
 						beli = data
 					end
 
-					local tbl46 = { Kind = "Travel", Mode = "Expanded", Title = tbl31.StatusText() or "Night Hub" }
+					local tbl46 = { Kind = "Travel", Mode = "Expanded", Title = tbl31.StatusText() or "NhoiiiX Hub" }
 					local v19 = tbl31.Lang("Beli ", "Beli ")
 					local v20 = tostring
 					local v21 = beli
@@ -69248,7 +69249,7 @@ end)() then
 									Boat = tbl31.Lang("Boat", "Thuyền"),
 									Kick = "Security",
 									Weapon = tbl31.Lang("Weapon", "Vũ Khí"),
-								})[alert.Tag] or "Night Hub"
+								})[alert.Tag] or "NhoiiiX Hub"
 
 								v23.Sub = alert.Text
 								v23.Value = ""
@@ -70978,7 +70979,7 @@ end)() then
 					if tbl32.Alive then
 						local insert = table.insert
 						local queue = tbl32.Queue
-						local tbl38 = { Title = tostring(arg or "Night Hub") }
+						local tbl38 = { Title = tostring(arg or "NhoiiiX Hub") }
 						local v19 = tostring
 						local v20, str3
 
@@ -71387,14 +71388,14 @@ end)() then
 					local v19 = tbl37.Chunk()
 
 					if v19 then
-						tbl34.Push(arg.title or arg.label or "Night Hub", tbl35.Lang("Night Hub updating…", "Night Hub đang cập nhật…"), 3)
+						tbl34.Push(arg.title or arg.label or "NhoiiiX Hub", tbl35.Lang("NhoiiiX Hub updating…", "NhoiiiX Hub đang cập nhật…"), 3)
 						task.wait(3)
 						pcall(v11.Destroy)
 						task.defer(v19)
 						return
 					end
 
-					tbl34.Push(arg.title or arg.label or "Night Hub", tbl35.Lang("Update available, re-execute the script", "Có bản cập nhật, chạy lại script nhé"), 12)
+					tbl34.Push(arg.title or arg.label or "NhoiiiX Hub", tbl35.Lang("Update available, re-execute the script", "Có bản cập nhật, chạy lại script nhé"), 12)
 				end
 
 				tbl37.Run = function(arg)
