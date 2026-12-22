@@ -19309,50 +19309,46 @@ function BuyRaidChip(raid)
 	local CF = game:GetService("ReplicatedStorage").Remotes.CommF_
 	local beli = 0
 	pcall(function()
-		beli = tonumber(t.Data.Beli.Value) or 0
+		beli = t.Data.Beli.Value
 	end)
 
-	if beli >= 100000 then
-		if not Settings["Hop Sever Raid"] then
-			pcall(function()
-				local ch = t.Character
-				local hum = ch and ch:FindFirstChildOfClass("Humanoid")
-				if hum then
-					for _, tool in ipairs(ch:GetChildren()) do
-						if tool:IsA("Tool") and string.find(tool.Name, "Fruit", 1, true) then
-							hum:UnequipTools()
-							break
-						end
+	-- Buy/select the raid chip first. Only after this step, try loading a stored fruit.
+	if beli >= 100000 and not Settings["Hop Sever Raid"] then
+		pcall(function()
+			local ch = t.Character
+			local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+			if hum then
+				for _, v in ipairs(ch:GetChildren()) do
+					if v:IsA("Tool") and string.find(v.Name, "Fruit") then
+						hum:UnequipTools()
+						break
 					end
 				end
-			end)
-		end
-	elseif Settings["Get Fruit In Inventory Low Beli"] then
-		if not CheckFruitplr() then
-			local fruitName = TakeFruitInventory(true)
-			if fruitName then
-				local ok, result = pcall(function()
-					return CF:InvokeServer("LoadFruit", fruitName)
-				end)
-				if ok and result ~= false then
-					local deadline = tick() + 5
-					repeat
-						task.wait(0.25)
-					until CheckFruitplr() or tick() >= deadline
-				end
 			end
-		end
+		end)
 	end
 
-	if beli < 100000 and Settings["Get Fruit In Inventory Low Beli"] and not CheckFruitplr() then
-		return
-	end
-
-	pcall(function()
+	local selected = false
+	local ok = pcall(function()
 		CF:InvokeServer("RaidsNpc", "Check")
 		CF:InvokeServer("RaidsNpc", "Select", raid or "Flame")
+		selected = true
 	end)
 	task.wait(1)
+
+	-- Load the stored fruit after the chip purchase attempt, regardless of Beli amount.
+	if ok and selected and Settings["Get Fruit In Inventory Low Beli"] and not CheckFruitplr() then
+		local fruitName
+		pcall(function()
+			fruitName = TakeFruitInventory(true)
+		end)
+		if fruitName and fruitName ~= "" then
+			pcall(function()
+				CF:InvokeServer("LoadFruit", fruitName)
+			end)
+			task.wait(1)
+		end
+	end
 end
 function IsRaidKillAuraActive()
 	if not Settings["Kill Aura Raid"] then
