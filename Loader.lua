@@ -3661,48 +3661,11 @@ function __NL:MakeWindow(cfg)
             local opts = s.Options or s.Values or {}
             local sec = section()
             if not sec then return {SetValue=function() end, GetValue=function() return nil end, GetNewList=function() end} end
-
-            -- The underlying Nousigi dropdown reports multi-select changes as
-            -- Callback(itemName, enabled), while the Redz-style layer expects
-            -- one table containing the complete selection state.
-            local callback = s.Callback
-            if s.MultiSelect == true and type(callback) == "function" then
-                local selected = {}
-                local callbackOriginal = callback
-                if type(s.Default) == "table" then
-                    if #s.Default > 0 then
-                        for _, item in ipairs(s.Default) do
-                            selected[tostring(item)] = true
-                        end
-                    else
-                        for item, enabled in pairs(s.Default) do
-                            selected[tostring(item)] = (enabled == true)
-                        end
-                    end
-                end
-                callback = function(item, enabled)
-                    selected[tostring(item)] = (enabled == true)
-                    callbackOriginal(table.clone(selected))
-                end
-            end
-
             local ok, ret = pcall(function()
-                return sec:AddDropdown(nil, {
-                    Text=s.Name or s.Title or "Dropdown",
-                    Values=opts,
-                    Default=s.Default,
-                    Selected=s.MultiSelect == true,
-                    Multi=s.MultiSelect == true,
-                    Search=true,
-                    Callback=callback,
-                })
+                return sec:AddDropdown(nil, {Text=s.Name or s.Title or "Dropdown", Values=opts, Default=s.Default, Selected=s.MultiSelect == true, Multi=s.MultiSelect == true, Search=true, Callback=s.Callback})
             end)
             if not ok or not ret then warn("[NhoiiiX Nousigi] Dropdown create failed:", ret); return {SetValue=function() end, GetValue=function() return nil end, GetNewList=function() end} end
-            return {
-                SetValue=function(_,v) if ret.SetValue then ret.SetValue(v) end end,
-                GetValue=function() return ret.GetValue and ret.GetValue() end,
-                GetNewList=function(_,v) if ret.GetNewList then ret.GetNewList(v) end end,
-            }
+            return { SetValue=function(_,v) if ret.SetValue then ret.SetValue(v) end end, GetValue=function() return ret.GetValue and ret.GetValue() end, GetNewList=function(_,v) if ret.GetNewList then ret.GetNewList(v) end end }
         end
         table.insert(self._tabs, tab)
         return tab
@@ -14280,16 +14243,21 @@ function FarmMethod()
 	end
 end
 spawn(function()
-	while task.wait() do
-		local f, f = pcall(function()
-			if Settings["Start Farm"] and StackFarm then
-				getgenv().FarmingTabActive = true
+	while task.wait(0.15) do
+		local farmEnabled = Settings["Start Farm"] == true
+		local farmStackAllowed = StackFarm ~= false
+		if farmEnabled and farmStackAllowed then
+			getgenv().FarmingTabActive = true
+			local ok, err = pcall(function()
 				FarmMethod()
+			end)
+			getgenv().FarmingTabActive = false
+			if not ok then
+				warn("[NhoiiiX AutoFarm] FarmMethod error: " .. tostring(err))
+				task.wait(0.5)
 			end
-		end)
-		getgenv().FarmingTabActive = false
-		if f then
-			print(f)
+		else
+			getgenv().FarmingTabActive = false
 		end
 	end
 end)
