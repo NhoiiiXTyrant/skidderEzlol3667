@@ -14243,21 +14243,16 @@ function FarmMethod()
 	end
 end
 spawn(function()
-	while task.wait(0.15) do
-		local farmEnabled = Settings["Start Farm"] == true
-		local farmStackAllowed = StackFarm ~= false
-		if farmEnabled and farmStackAllowed then
-			getgenv().FarmingTabActive = true
-			local ok, err = pcall(function()
+	while task.wait() do
+		local f, f = pcall(function()
+			if Settings["Start Farm"] and StackFarm then
+				getgenv().FarmingTabActive = true
 				FarmMethod()
-			end)
-			getgenv().FarmingTabActive = false
-			if not ok then
-				warn("[NhoiiiX AutoFarm] FarmMethod error: " .. tostring(err))
-				task.wait(0.5)
 			end
-		else
-			getgenv().FarmingTabActive = false
+		end)
+		getgenv().FarmingTabActive = false
+		if f then
+			print(f)
 		end
 	end
 end)
