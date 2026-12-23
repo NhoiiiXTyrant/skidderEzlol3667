@@ -4261,10 +4261,6 @@ end
 -- Vi tri dung farm theo toa do the gioi: X/Z = X/Z cua mob, Y = Y that cua mob + yOffset
 function FarmCF(root, yOffset)
 	local p = root.Position
-	if Settings and Settings["Jitter Farm"] ~= false then
-		local s = tonumber(Settings["Jitter Strength"]) or 2
-		p = p + Vector3.new((math.random() - 0.5) * 2 * s, (math.random() - 0.5) * s, (math.random() - 0.5) * 2 * s)
-	end
 	return CFrame.new(p.X, p.Y + yOffset, p.Z)
 end
 function BuddhaOffBeforeRemote(keepAlive)
@@ -12137,17 +12133,6 @@ function BringMob(Q)
 		if cyborgTransformed then
 			pcall(function() l = getcenter(Q.Name) end)
 		end
-		if Settings["Jitter Farm"] ~= false then
-			pcall(function()
-				local pr = t.Character and t.Character:FindFirstChild("HumanoidRootPart")
-				if pr then
-					local look = pr.CFrame.LookVector * Vector3.new(1, 0, 1)
-					if look.Magnitude > 0.01 then
-						l = CFrame.new(l.Position + look.Unit * 5) * (l - l.Position)
-					end
-				end
-			end)
-		end
 		DeleteIgnoredMob()
 	end
 	local playerRoot = t.Character and t.Character:FindFirstChild("HumanoidRootPart")
@@ -12216,17 +12201,6 @@ end
 task.wait(1)
 SettingFarmMain = Main.CreatePage({ Page_Name = "Setting Farm", Page_Title = "Setting Farm" })
 SettingFarmMainSection = SettingFarmMain.CreateSection("Setting Farm")
--- Portal teleport toggle: placed at the top of Setting Farm for visibility.
-SettingFarmMainSection.CreateToggle(
-	{
-		Title = "Use Portal Teleport",
-		Desc = "Tu dong dung Portal Gateway khi di chuyen xa (can co trai Portal).",
-		Default = Settings["Use Portal Teleport"] == true,
-	},
-	function(enabled)
-		SaveSettings("Use Portal Teleport", enabled)
-	end
-)
 local Q, d =
 	false,
 	SettingFarmMainSection.CreateDropdown(
@@ -12783,21 +12757,20 @@ SettingFarmMainSection.CreateToggle(
 	end
 )
 SettingFarmMainSection.CreateToggle(
-	{ Title = "Jitter Farm", Desc = "Giật giật trên đầu quái và kéo quái về phía trước liên tục", Default = Settings["Jitter Farm"] ~= false },
-	function(I)
-		SaveSettings("Jitter Farm", I)
-	end
-)
-SettingFarmMainSection.CreateSlider(
-	{ Title = "Jitter Strength", Min = 1, Max = 6, Default = Settings["Jitter Strength"] or 2, Precise = true },
-	function(I)
-		SaveSettings("Jitter Strength", I)
-	end
-)
-SettingFarmMainSection.CreateToggle(
 	{ Title = "Reset Teleport [ Beta ]", Desc = nil, Default = Settings["Reset Teleport"] or false },
 	function(I)
 		SaveSettings("Reset Teleport", I)
+	end
+)
+-- Portal teleport toggle: placed directly below Reset Teleport.
+SettingFarmMainSection.CreateToggle(
+	{
+		Title = "Use Portal Teleport",
+		Desc = "Tu dong dung Portal Gateway khi di chuyen xa (can co trai Portal).",
+		Default = Settings["Use Portal Teleport"] == true,
+	},
+	function(enabled)
+		SaveSettings("Use Portal Teleport", enabled)
 	end
 )
 SettingFarmMainSection.CreateToggle(
