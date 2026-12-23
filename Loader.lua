@@ -1157,6 +1157,24 @@ function Library:CreateWindow(Setting)
 			end
 		end)
 
+        -- Keep the main Farming page easy to find after all tabs are created.
+        if Page_Name == "Farming" then
+            PageName.LayoutOrder = 1
+            task.defer(function()
+                pcall(function()
+                    UIPage:JumpTo(PageContainer)
+                    for _, item in ipairs(ControlList:GetChildren()) do
+                        if item:IsA("Frame") and item:FindFirstChild("Frame") and item.Frame:FindFirstChild("Line") then
+                            local marker = item.Frame.Line:FindFirstChild("PageInLine")
+                            if marker then
+                                marker.BackgroundTransparency = (item == PageName) and 0 or 1
+                            end
+                        end
+                    end
+                end)
+            end)
+        end
+
 		local pageFunction = {}
 
 		function pageFunction:AddSection(Section_Name, Toggleable, SectionGap, SectionColor)
@@ -3585,7 +3603,10 @@ function __NL:MakeWindow(cfg)
             return tab._section
         end
         function tab:AddSection(name)
-            tab._section = page:AddSection(tostring(name or "Section"))
+            tab._section = page:AddSection(tostring(name or "Section"), false)
+            pcall(function()
+                tab._section.Element.Visible = true
+            end)
             return tab._section
         end
         function tab:AddToggle(s)
