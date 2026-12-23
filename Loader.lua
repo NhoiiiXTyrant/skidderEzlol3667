@@ -10,7 +10,7 @@ if getgenv().Nousigi then
 	end
 end
 getgenv().Nousigi = true
-getgenv().Config = true -- chỉ bật thông báo; không dùng làm Settings
+getgenv().Config = true 
 
 local LocalPlayer = game:GetService('Players').LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild('PlayerGui')
@@ -120,12 +120,51 @@ Library_Function.NotiGui = Instance.new('ScreenGui')
 Library_Function.NotiGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 Library_Function.NotiGui.Name = 'Nousigi Hub Notification'
 
+Library_Function.HideGui = Instance.new('ScreenGui')
+Library_Function.HideGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+Library_Function.HideGui.Name = 'Nousigi Hub Btn'
+
+
+local btnHide = Instance.new('TextButton', Library_Function.HideGui) 
+btnHide.BackgroundTransparency = 1
+btnHide.Text = ""
+btnHide.AnchorPoint = Vector2.new(0, 1)
+btnHide.Size = UDim2.new(0, 50, 0, 50)
+btnHide.Position = UDim2.new(0, 15, 1, -15)
+
+local btnHideFrame = Instance.new('Frame', btnHide)
+btnHideFrame.AnchorPoint = Vector2.new(0, 1)
+btnHideFrame.Size = UDim2.new(0, 50, 0, 50)
+btnHideFrame.Position = UDim2.new(0, 0, 1, 0)
+btnHideFrame.Name = "dut dit"
+btnHideFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+btnHideFrame.BackgroundTransparency = getgenv().UIToggled and 0 or .25
+
+local imgHide = Instance.new('ImageLabel', btnHide)
+imgHide.AnchorPoint = Vector2.new(0, 0)
+imgHide.Image = getgenv().UIColor["Logo Image"]
+imgHide.BackgroundTransparency = 1
+imgHide.Size = UDim2.new(0, getgenv().UIToggled and (getgenv().T1 and 30 or 40) or (getgenv().T1 and 25 or 30), 0, getgenv().UIToggled and (getgenv().T1 and 30 or 40) or (getgenv().T1 and 25 or 30))
+imgHide.AnchorPoint = Vector2.new(.5, .5)
+imgHide.Position = UDim2.new(.5, 0, .5, 0)
+
+local UICornerBtnHide = Instance.new("UICorner")
+UICornerBtnHide.Parent = btnHideFrame
+UICornerBtnHide.CornerRadius = UDim.new(1, 0)
+
 Library.ToggleUI = function()
 	getgenv().UIToggled = not getgenv().UIToggled
+	local sizeXY = getgenv().UIToggled and (getgenv().T1 and 30 or 40) or (getgenv().T1 and 25 or 30)
+	TweenService:Create(imgHide, TweenInfo.new(DisableAnimation and 0 or .25), {
+		Size = UDim2.new(0, sizeXY, 0, sizeXY)
+	}):Play()
+	TweenService:Create(btnHideFrame, TweenInfo.new(DisableAnimation and 0 or .25), {
+		BackgroundTransparency = getgenv().UIToggled and 0 or .25
+	}):Play()
 	if game.CoreGui:FindFirstChild("Nousigi Hub GUI") then
-		for _, gui in ipairs(game.CoreGui:GetChildren()) do
-			if gui.Name == "Nousigi Hub GUI" then
-				gui.Enabled = getgenv().UIToggled
+		for a, b in ipairs(game.CoreGui:GetChildren()) do
+			if b.Name == "Nousigi Hub GUI" then
+				b.Enabled = getgenv().UIToggled
 			end
 		end
 	end
@@ -140,6 +179,71 @@ Library.DestroyUI = function()
 		end
 	end
 end
+
+if true then
+	local button = btnHide 
+	local UIS = game:GetService("UserInputService")
+	
+	local dragging = false
+	local dragInput, dragStart, startPos
+	local holdTime = 0.1 
+	local holdStarted = 0
+	
+	local function update(input)
+		local delta = input.Position - dragStart
+		button.Position = UDim2.new(
+			startPos.X.Scale, startPos.X.Offset + delta.X,
+			startPos.Y.Scale, startPos.Y.Offset + delta.Y
+		)
+	end
+	
+	local function onInputBegan(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			holdStarted = tick() 
+			dragStart = input.Position
+			startPos = button.Position
+	
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					dragging = false
+					holdStarted = 0 
+				end
+			end)
+		end
+	end
+	
+	local function onInputEnded(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = false
+			holdStarted = 0 
+		end
+	end
+	
+	local function onInputChanged(input)
+		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+			dragInput = input
+		end
+	end
+	
+	button.InputBegan:Connect(onInputBegan)
+	button.InputEnded:Connect(onInputEnded)
+	button.InputChanged:Connect(onInputChanged)
+	
+	RunService.RenderStepped:Connect(function()
+		if holdStarted > 0 and (tick() - holdStarted >= holdTime) and not dragging then
+			dragging = true
+		end
+	
+		if dragging and dragInput then
+			update(dragInput)
+		end
+	end)
+		
+end
+
+btnHide.MouseButton1Click:Connect(function() 
+	Library.ToggleUI()
+end)
 
 uis.InputBegan:Connect(function(input)
 	if not uis:GetFocusedTextBox() and (input.KeyCode == Enum.KeyCode.LeftControl or input.KeyCode == Enum.KeyCode.RightControl) then
@@ -167,6 +271,7 @@ NotiList.Padding = UDim.new(0, 5)
 
 Library_Function.Gui.Parent = game:GetService('CoreGui')
 Library_Function.NotiGui.Parent = game:GetService('CoreGui')
+Library_Function.HideGui.Parent = game:GetService('CoreGui')
 
 function Library_Function.Getcolor(color)
 	return {
@@ -4032,12 +4137,18 @@ HttpService = game:GetService("HttpService")
 FolderName = "Banana Cat Hub"
 SaveFileNameGame = "-BloxFruitBNNC.json"
 SaveFileName = game.Players.LocalPlayer.Name .. SaveFileNameGame
+
+local ConfigFilePath = FolderName .. "/" .. SaveFileName
+
 function SaveSettings(b, t, A)
 	if type(Settings) ~= "table" then
 		Settings = {}
 	end
+
 	if A ~= nil then
-		Settings[b] = Settings[b] or {}
+		if type(Settings[b]) ~= "table" then
+			Settings[b] = {}
+		end
 		Settings[b][t] = A
 	elseif b ~= nil then
 		Settings[b] = t
@@ -4047,34 +4158,49 @@ function SaveSettings(b, t, A)
 		if not isfolder(FolderName) then
 			makefolder(FolderName)
 		end
-		writefile(FolderName .. "/" .. SaveFileName, HttpService:JSONEncode(Settings))
+		writefile(ConfigFilePath, HttpService:JSONEncode(Settings))
 	end)
+
 	if not ok then
-		warn("[Config] Không thể lưu thiết lập: " .. tostring(err))
+		warn("[NhoiiiX Config] Save failed: " .. tostring(err))
 		return false
 	end
+
+	getgenv().Settings = Settings
 	return true
 end
-function ReadSetting(tries)
-	tries = tries or 0
-	local b, t = pcall(function()
+
+-- Config=true chỉ là cờ bật thông báo, không phải bảng Settings.
+-- Chỉ nhận Config nếu nó thực sự là một bảng cấu hình.
+if type(getgenv().Config) == "table" then
+	Settings = getgenv().Config
+end
+
+function ReadSetting()
+	local ok, saved = pcall(function()
 		if not isfolder(FolderName) then
 			makefolder(FolderName)
 		end
-		return HttpService:JSONDecode(readfile(FolderName .. "/" .. SaveFileName))
-	end)
-	if b and type(t) == "table" then
-		return t
-	else
-		if tries >= 3 then
-			return {}
+		if not isfile(ConfigFilePath) then
+			return nil
 		end
-		SaveSettings()
-		return ReadSetting(tries + 1)
+		return HttpService:JSONDecode(readfile(ConfigFilePath))
+	end)
+
+	if ok and type(saved) == "table" then
+		return saved
 	end
+	return type(Settings) == "table" and Settings or {}
 end
+
 Settings = ReadSetting()
 getgenv().Settings = Settings
+-- Tạo file mặc định nếu chưa có; không ghi đè cấu hình đã tồn tại.
+pcall(function()
+	if not isfile(ConfigFilePath) then
+		SaveSettings()
+	end
+end)
 BuyMeleeSecretForce = false
 function IsSecretQuestOn()
 	return (Settings and Settings["Auto Secret Quest"]) or BuyMeleeSecretForce
@@ -5399,12 +5525,11 @@ whitelistedfruit = {}
 TableDevilFruit = {}
 local a, s, X = next, game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("GetFruits", false)
 for g, g in a, s, X do
-	local fruitPrice = tonumber(g.Price)
-	if fruitPrice then
-		getgenv().tablefruitausea3[g.Name] = fruitPrice
-		if fruitPrice >= 1000000 then
-			table.insert(whitelistedfruit, string.split(g.Name, "-")[1] .. " Fruit")
-		end
+	-- Lưu giá của TẤT CẢ trái để bộ chọn có thể lọc chính xác dưới 1.000.000 Beli.
+	getgenv().tablefruitausea3[g.Name] = tonumber(g.Price) or 0
+	-- Danh sách whitelist cũ vẫn chỉ gồm trái từ 1.000.000 Beli trở lên.
+	if tonumber(g.Price) and g.Price >= 1000000 then
+		table.insert(whitelistedfruit, string.split(g.Name, "-")[1] .. " Fruit")
 	end
 	TableDevilFruit[g.Name] = false
 end
@@ -14532,30 +14657,25 @@ function TakeFruitInventory(preferLowValue)
 
 	local prices = getgenv().tablefruitausea3 or {}
 	local selectedName, selectedPrice
-	local unknownPriceName
 
 	for _, item in pairs(inventory) do
 		if type(item) == "table" and item.Type == "Blox Fruit" and type(item.Name) == "string" then
-			local price = tonumber(prices[item.Name]) or tonumber(item.Price)
-			if price then
-				-- Low-Beli mode must only select fruit strictly below 1,000,000.
-				if (not preferLowValue or price < 1000000)
-					and (not selectedPrice or price < selectedPrice) then
+			local price = tonumber(prices[item.Name])
+
+			-- Chế độ Low Beli: chỉ nhận trái có giá đã xác minh và nhỏ hơn 1.000.000.
+			if preferLowValue then
+				if price and price < 1000000 and (not selectedPrice or price < selectedPrice) then
 					selectedName, selectedPrice = item.Name, price
 				end
-			elseif not preferLowValue and not unknownPriceName then
-				unknownPriceName = item.Name
+			-- Chế độ thường: lấy trái có giá thấp nhất đã biết.
+			elseif price and (not selectedPrice or price < selectedPrice) then
+				selectedName, selectedPrice = item.Name, price
 			end
 		end
 	end
 
-	if selectedName then
-		return selectedName
-	end
-	if preferLowValue then
-		return nil
-	end
-	return unknownPriceName
+	-- Không có trái dưới ngưỡng thì trả nil, tuyệt đối không lấy nhầm trái đắt hơn.
+	return selectedName
 end
 cframethangdaubuoiredhead = CFrame.new(
 	-1926.78772,
