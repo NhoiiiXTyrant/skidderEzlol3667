@@ -12132,13 +12132,13 @@ function BringMob(Q)
 		BringMobRelease()
 		return
 	end
-	if tick() - __BaconLastBring < 0.1 then
+	if tick() - __BaconLastBring < 0.05 then
 		return
 	end
 	__BaconLastBring = tick()
 	local targetRoot = root
-	local limit = math.max(2, tonumber(Settings["Bring Mob Count"]) or 6)
-	local range = 200
+	local limit = math.clamp(tonumber(Settings["Bring Mob Count"]) or 20, 2, 30)
+	local range = 350
 	local spacing = 2.5
 	local ownershipCheck = Settings["Ownership Check"] ~= false
 	local brought, seen = 0, {}
@@ -12737,7 +12737,7 @@ SettingFarmMainSection.CreateToggle(
 	end
 )
 SettingFarmMainSection.CreateSlider(
-	{ Title = "Bring Mob Count", Min = 2, Max = 10, Default = Settings["Bring Mob Count"] or 6, Precise = true },
+	{ Title = "Bring Mob Count", Min = 2, Max = 30, Default = Settings["Bring Mob Count"] or 20, Precise = true },
 	function(I)
 		SaveSettings("Bring Mob Count", I)
 	end
