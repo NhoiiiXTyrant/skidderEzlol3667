@@ -5189,11 +5189,6 @@ local A = (function()
 		end)
 		task.delay(1, function()
 			noti(BRAND, 'Bấm logo hoặc phím "LeftControl" để ẩn / hiện GUI.', 5)
-			noti(
-				"Update",
-				"Add Toggle buddha farming (Tab Farming).\nAdd label Ken Level [FarmObservation] (Tab Farming Other).\nAdd shoot all Gun aura (only Mastery Farm)\nAdd Toggle kill aura raid [only 4-5].",
-				10
-			)
 		end)
 		local main = {}
 		local firstTab = true
