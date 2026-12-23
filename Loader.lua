@@ -12216,6 +12216,17 @@ end
 task.wait(1)
 SettingFarmMain = Main.CreatePage({ Page_Name = "Setting Farm", Page_Title = "Setting Farm" })
 SettingFarmMainSection = SettingFarmMain.CreateSection("Setting Farm")
+-- Portal teleport toggle: placed at the top of Setting Farm for visibility.
+SettingFarmMainSection.CreateToggle(
+	{
+		Title = "Use Portal Teleport",
+		Desc = "Tu dong dung Portal Gateway khi di chuyen xa (can co trai Portal).",
+		Default = Settings["Use Portal Teleport"] == true,
+	},
+	function(enabled)
+		SaveSettings("Use Portal Teleport", enabled)
+	end
+)
 local Q, d =
 	false,
 	SettingFarmMainSection.CreateDropdown(
@@ -12739,12 +12750,6 @@ SettingFarmMainSection.CreateSlider(
 	{ Title = "Time Hop Server", Min = 0, Max = 60, Default = Settings["Time Hop Server"] or 10, Precise = true },
 	function(I)
 		SaveSettings("Time Hop Server", I)
-	end
-)
-SettingFarmMainSection.CreateToggle(
-	{ Title = "Use Portal Teleport", Desc = nil, Default = Settings["Use Portal Teleport"] or false },
-	function(I)
-		SaveSettings("Use Portal Teleport", I)
 	end
 )
 SettingFarmMainSection.CreateSlider(
