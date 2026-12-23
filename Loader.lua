@@ -4489,6 +4489,20 @@ local A = (function()
 	end
 	local function makeSection(tab, pageName, secName, base)
 		local sec = {}
+		local boundTab = setmetatable({}, {
+			__index = function(_, key)
+				local method = tab[key]
+				if type(method) == "function" and key ~= "AddSection" then
+					return function(_, ...)
+						if sec._boundSection then
+							tab._section = sec._boundSection
+						end
+						return method(tab, ...)
+					end
+				end
+				return method
+			end,
+		})
 		local counter = 0
 		local function nextOrder()
 			counter = counter + 1
@@ -4514,7 +4528,7 @@ local A = (function()
 			local opt = reg(title, "toggle", { value = default })
 			local ready = false
 			local order = nextOrder()
-			local ret = tab:AddToggle({
+			local ret = boundTab:AddToggle({
 				Name = title,
 				Description = s.Desc or s.Description,
 				Default = default,
@@ -4541,7 +4555,7 @@ local A = (function()
 			local title = tostring(s.Title or s.Text or "")
 			reg(title, "button", {})
 			local order = nextOrder()
-			put(tab:AddButton({
+			put(boundTab:AddButton({
 				Name = title,
 				Description = s.Desc or s.Description,
 				Callback = function()
@@ -4556,7 +4570,7 @@ local A = (function()
 			local title = tostring(s.Title or s.Text or "")
 			local opt = reg(title, "textlabel", { text = title })
 			local order = nextOrder()
-			local ret = put(tab:AddParagraph(title), order)
+			local ret = put(boundTab:AddParagraph(title), order)
 			local obj = {}
 			function obj.SetText(a, b)
 				local t = tostring(pick(a, b))
@@ -4585,7 +4599,7 @@ local A = (function()
 			local opt = reg(title, "slider", { min = minV, max = maxV, step = step, value = default })
 			local ready = false
 			local order = nextOrder()
-			local ret = tab:AddSlider({
+			local ret = boundTab:AddSlider({
 				Name = title,
 				Description = s.Desc or s.Description,
 				Min = minV,
@@ -4622,7 +4636,7 @@ local A = (function()
 			end
 			local opt = reg(title, "box", { value = default or "" })
 			local order = nextOrder()
-			local ret = tab:AddTextBox({
+			local ret = boundTab:AddTextBox({
 				Name = title,
 				Description = s.Desc or s.Description,
 				Placeholder = s.Placeholder or "",
@@ -4674,7 +4688,7 @@ local A = (function()
 			local current = keyName
 			local order = nextOrder()
 			local ret
-			ret = put(tab:AddTextBox({
+			ret = put(boundTab:AddTextBox({
 				Name = title,
 				Description = "Nhập tên phím (vd: LeftControl, RightControl, K, F1)",
 				Placeholder = "KeyCode",
@@ -4826,7 +4840,7 @@ local A = (function()
 				gen = gen + 1
 				local myGen = gen
 				local old = ret
-				ret = tab:AddDropdown({
+				ret = boundTab:AddDropdown({
 					Name = title,
 					Description = s.Desc or s.Description,
 					Options = values,
@@ -4940,7 +4954,7 @@ local A = (function()
 				opt.value[k] = def
 				local ready = false
 				local order = nextOrder()
-				local sl = tab:AddSlider({
+				local sl = boundTab:AddSlider({
 					Name = title .. " [" .. nm .. "]",
 					Description = s.Desc or s.Description,
 					Min = minV,
@@ -5010,7 +5024,7 @@ local A = (function()
 				gen = gen + 1
 				local myGen = gen
 				local old = ret
-				ret = tab:AddDropdown({
+				ret = boundTab:AddDropdown({
 					Name = title,
 					Description = s.Desc or s.Description,
 					Options = values,
@@ -5070,6 +5084,7 @@ local A = (function()
 		end
 		function sec.__header(label)
 			local el = tab:AddSection(label)
+			sec._boundSection = tab._section
 			put(el, base)
 			return el
 		end
