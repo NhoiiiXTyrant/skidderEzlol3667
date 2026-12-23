@@ -3588,54 +3588,98 @@ end
 
 Library.Gui = Library_Function.Gui
 getgenv().__NousigiLibrary = Library
+getgenv().__NousigiGui = Library_Function.Gui
 
 -- Compatibility layer: exposes the Redz-style API used by NhoiiiX backend
 -- while rendering all controls with the Nousigi UI implementation above.
 local __NL = getgenv().__NousigiLibrary
+__NL.Gui = getgenv().__NousigiGui
 function __NL:MakeWindow(cfg)
+    getgenv().UIToggled = true
     local main = self:CreateWindow({Title = cfg.Title or "NhoiiiX Hub", Desc = cfg.SubTitle or cfg.Subtitle or "", Image = "rbxassetid://75850663384500"})
     local window = { _main = main, _tabs = {} }
+    window.Gui = getgenv().__NousigiGui or nil
     function window:MakeTab(tabCfg)
         local page = self._main:AddTab(tostring(tabCfg.Title or tabCfg.Name or "Main"))
         local tab = { _page = page, _section = nil }
+        -- Nousigi AddTab returns pagefunc; sections are exposed through
+        -- AddLeftGroupbox/AddRightGroupbox, not page:AddSection.
+        local function createSection(name)
+            local ok, result = pcall(function()
+                return page:AddLeftGroupbox(tostring(name or "Section"))
+            end)
+            if not ok or type(result) ~= "table" then
+                warn("[NhoiiiX Nousigi] Cannot create section:", result)
+                return nil
+            end
+            return result
+        end
         local function section()
-            if not tab._section then tab._section = page:AddSection("Main") end
+            if not tab._section then
+                tab._section = createSection("Main")
+            end
             return tab._section
         end
         function tab:AddSection(name)
-            tab._section = page:AddSection(tostring(name or "Section"), false)
-            pcall(function()
-                tab._section.Element.Visible = true
-            end)
+            tab._section = createSection(name)
             return tab._section
         end
         function tab:AddToggle(s)
             s = s or {}
-            local ret = section():AddToggle(nil, {Text=s.Name or s.Title or "Toggle", Description=s.Description or s.Desc, Default=s.Default == true, Callback=s.Callback})
+            local sec = section()
+            if not sec then return {SetValue=function() end, SetStage=function() end} end
+            local ok, ret = pcall(function()
+                return sec:AddToggle(nil, {Text=s.Name or s.Title or "Toggle", Description=s.Description or s.Desc, Default=s.Default == true, Callback=s.Callback})
+            end)
+            if not ok or not ret then warn("[NhoiiiX Nousigi] Toggle create failed:", ret); return {SetValue=function() end, SetStage=function() end} end
             return { SetValue=function(_,v) ret.SetStage(v == true) end, SetStage=function(_,v) ret.SetStage(v == true) end }
         end
         function tab:AddButton(s)
             s = s or {}
-            return section():AddButton({Text=s.Name or s.Title or "Button", Description=s.Description or s.Desc, Callback=s.Callback})
+            local sec = section()
+            if not sec then return {} end
+            local ok, ret = pcall(function()
+                return sec:AddButton({Text=s.Name or s.Title or "Button", Description=s.Description or s.Desc, Callback=s.Callback})
+            end)
+            if not ok then warn("[NhoiiiX Nousigi] Button create failed:", ret); return {} end
+            return ret or {}
         end
         function tab:AddParagraph(s)
-            local label = section():AddLabel(tostring(s or ""))
-            return { SetTitle=function(_,v) label:SetText(tostring(v)) end, SetText=function(_,v) label:SetText(tostring(v)) end }
+            local sec = section()
+            if not sec then return {SetTitle=function() end, SetText=function() end} end
+            local ok, label = pcall(function() return sec:AddLabel(tostring(s or "")) end)
+            if not ok or not label then warn("[NhoiiiX Nousigi] Label create failed:", label); return {SetTitle=function() end, SetText=function() end} end
+            return { SetTitle=function(_,v) if label.SetTitle then label:SetTitle(tostring(v)) elseif label.SetText then label:SetText(tostring(v)) end end, SetText=function(_,v) if label.SetTitle then label:SetTitle(tostring(v)) elseif label.SetText then label:SetText(tostring(v)) end end }
         end
         function tab:AddSlider(s)
             s = s or {}
-            local ret = section():AddSlider({Text=s.Name or s.Title or "Slider", Description=s.Description or s.Desc, Min=s.Min or 0, Max=s.Max or 100, Default=s.Default or s.Min or 0, Rouding=0, Callback=s.Callback})
+            local sec = section()
+            if not sec then return {SetValue=function() end} end
+            local ok, ret = pcall(function()
+                return sec:AddSlider({Text=s.Name or s.Title or "Slider", Description=s.Description or s.Desc, Min=s.Min or 0, Max=s.Max or 100, Default=s.Default or s.Min or 0, Rouding=0, Callback=s.Callback})
+            end)
+            if not ok or not ret then warn("[NhoiiiX Nousigi] Slider create failed:", ret); return {SetValue=function() end} end
             return { SetValue=function(_,v) ret.SetValue(v) end }
         end
         function tab:AddTextBox(s)
             s = s or {}
-            local ret = section():AddInput(nil, {Text=s.Name or s.Title or "Input", Placeholder=s.Placeholder or "", Default=s.Default or "", Numeric=false, Callback=s.Callback})
+            local sec = section()
+            if not sec then return {SetText=function() end, SetValue=function() end} end
+            local ok, ret = pcall(function()
+                return sec:AddInput(nil, {Text=s.Name or s.Title or "Input", Placeholder=s.Placeholder or "", Default=s.Default or "", Numeric=false, Callback=s.Callback})
+            end)
+            if not ok or not ret then warn("[NhoiiiX Nousigi] Input create failed:", ret); return {SetText=function() end, SetValue=function() end} end
             return { SetText=function(_,v) ret.SetValue(tostring(v)) end, SetValue=function(_,v) ret.SetValue(tostring(v)) end }
         end
         function tab:AddDropdown(s)
             s = s or {}
             local opts = s.Options or s.Values or {}
-            local ret = section():AddDropdown(nil, {Text=s.Name or s.Title or "Dropdown", Values=opts, Default=s.Default, Selected=s.MultiSelect == true, Multi=s.MultiSelect == true, Search=true, Callback=s.Callback})
+            local sec = section()
+            if not sec then return {SetValue=function() end, GetValue=function() return nil end, GetNewList=function() end} end
+            local ok, ret = pcall(function()
+                return sec:AddDropdown(nil, {Text=s.Name or s.Title or "Dropdown", Values=opts, Default=s.Default, Selected=s.MultiSelect == true, Multi=s.MultiSelect == true, Search=true, Callback=s.Callback})
+            end)
+            if not ok or not ret then warn("[NhoiiiX Nousigi] Dropdown create failed:", ret); return {SetValue=function() end, GetValue=function() return nil end, GetNewList=function() end} end
             return { SetValue=function(_,v) if ret.SetValue then ret.SetValue(v) end end, GetValue=function() return ret.GetValue and ret.GetValue() end, GetNewList=function(_,v) if ret.GetNewList then ret.GetNewList(v) end end }
         end
         table.insert(self._tabs, tab)
