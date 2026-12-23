@@ -19,7 +19,7 @@ local T1UIColor = {
 	["Border Color"] = Color3.fromRGB(0, 170, 255),
 	["Click Effect Color"] = Color3.fromRGB(230, 230, 230),
 	["Setting Icon Color"] = Color3.fromRGB(230, 230, 230),
-	["Logo Image"] = "rbxassetid://75850663384500",
+	["Logo Image"] = "rbxassetid://114068673712171",
 	["Search Icon Color"] = Color3.fromRGB(240, 240, 230),
 	["Search Icon Highlight Color"] = Color3.fromRGB(0, 170, 255),
 	["GUI Text Color"] = Color3.fromRGB(235, 235, 230),
@@ -3579,7 +3579,7 @@ local __NL = getgenv().__NousigiLibrary
 __NL.Gui = getgenv().__NousigiGui
 function __NL:MakeWindow(cfg)
     getgenv().UIToggled = true
-    local main = self:CreateWindow({Title = cfg.Title or "NhoiiiX Hub", Desc = cfg.SubTitle or cfg.Subtitle or "", Image = "rbxassetid://75850663384500"})
+    local main = self:CreateWindow({Title = cfg.Title or "NhoiiiX Hub", Desc = cfg.SubTitle or cfg.Subtitle or "", Image = "rbxassetid://114068673712171"})
     local window = { _main = main, _tabs = {} }
     window.Gui = getgenv().__NousigiGui or nil
     function window:MakeTab(tabCfg)
@@ -4385,8 +4385,8 @@ local A = (function()
 	local UIS = game:GetService("UserInputService")
 	local API = { Options = {} }
 	local Options = API.Options
-	local LOGO = "rbxassetid://75850663384500"
-	local NOTI_ICON = "rbxassetid://75850663384500"
+	local LOGO = "rbxassetid://114068673712171"
+	local NOTI_ICON = "rbxassetid://114068673712171"
 	local BRAND = "NhoiiiX Hub"
 	pcall(function()
 		if makefolder and isfolder and not isfolder("Banana Cat Hub") then
