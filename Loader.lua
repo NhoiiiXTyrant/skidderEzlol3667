@@ -3568,4 +3568,21 @@ end
 	return Main_Function
 end
 
+-- Auto-create a default window so this file also works when executed directly.
+-- You can still add tabs and controls through the returned Library API.
+if not getgenv().NousigiWindowCreated then
+    getgenv().NousigiWindowCreated = true
+    local ok, err = pcall(function()
+        Library:CreateWindow({
+            Title = "Nousigi Hub",
+            Desc = "Welcome",
+            Image = getgenv().UIColor["Logo Image"]
+        })
+    end)
+    if not ok then
+        getgenv().NousigiWindowCreated = false
+        warn("[Nousigi UI] CreateWindow failed:", err)
+    end
+end
+
 return Library
