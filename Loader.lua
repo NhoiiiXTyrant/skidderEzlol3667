@@ -13157,6 +13157,12 @@ local o = SettingAutoFarmSection.CreateToggle(
 	function(V)
 		SaveSettings("Start Farm", V)
 		getgenv().__LvlQuestLast = nil
+
+		-- Khi bat Start Farm, mo lai khoa farm chinh ngay lap tuc.
+		if V then
+			StackFarm = true
+			getgenv().StackFarm = true
+		end
 	end
 )
 do
@@ -14243,16 +14249,18 @@ function FarmMethod()
 	end
 end
 spawn(function()
-	while task.wait() do
-		local f, f = pcall(function()
-			if Settings["Start Farm"] and StackFarm then
+	while task.wait(0.15) do
+		local ok, err = pcall(function()
+			if Settings["Start Farm"] == true and StackFarm then
 				getgenv().FarmingTabActive = true
 				FarmMethod()
 			end
 		end)
+
 		getgenv().FarmingTabActive = false
-		if f then
-			print(f)
+		if not ok then
+			warn("[NhoiiiX Auto Farm] " .. tostring(err))
+			task.wait(0.5)
 		end
 	end
 end)
