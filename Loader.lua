@@ -339,7 +339,7 @@ local libCreateNoti = function(Setting)
 	local colorG = tostring(Library_Function.Getcolor(getgenv().UIColor['Title Text Color'])[2])
 	local colorB = tostring(Library_Function.Getcolor(getgenv().UIColor['Title Text Color'])[3])
 	local color = colorR .. ',' .. colorG .. ',' .. colorB
-    TextLabelNoti.Text = "<font color=\"rgb(" .. tostring(color or "255,206,27") .. ")\">" .. tostring("RealKid Hub") .. "</font> " .. tostring(getgenv().TitleNameNoti or "")
+    TextLabelNoti.Text = tostring(getgenv().TitleNameNoti or "")
     
 	TextLabelNoti.Name = "TextLabelNoti"
 	TextLabelNoti.Parent = Topnoti
@@ -5186,9 +5186,6 @@ local A = (function()
 					end
 				end
 			end)
-		end)
-		task.delay(1, function()
-			noti(BRAND, 'Bấm logo hoặc phím "LeftControl" để ẩn / hiện GUI.', 5)
 		end)
 		local main = {}
 		local firstTab = true
