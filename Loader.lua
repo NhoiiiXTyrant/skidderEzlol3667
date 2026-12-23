@@ -3661,11 +3661,48 @@ function __NL:MakeWindow(cfg)
             local opts = s.Options or s.Values or {}
             local sec = section()
             if not sec then return {SetValue=function() end, GetValue=function() return nil end, GetNewList=function() end} end
+
+            -- The underlying Nousigi dropdown reports multi-select changes as
+            -- Callback(itemName, enabled), while the Redz-style layer expects
+            -- one table containing the complete selection state.
+            local callback = s.Callback
+            if s.MultiSelect == true and type(callback) == "function" then
+                local selected = {}
+                local callbackOriginal = callback
+                if type(s.Default) == "table" then
+                    if #s.Default > 0 then
+                        for _, item in ipairs(s.Default) do
+                            selected[tostring(item)] = true
+                        end
+                    else
+                        for item, enabled in pairs(s.Default) do
+                            selected[tostring(item)] = (enabled == true)
+                        end
+                    end
+                end
+                callback = function(item, enabled)
+                    selected[tostring(item)] = (enabled == true)
+                    callbackOriginal(table.clone(selected))
+                end
+            end
+
             local ok, ret = pcall(function()
-                return sec:AddDropdown(nil, {Text=s.Name or s.Title or "Dropdown", Values=opts, Default=s.Default, Selected=s.MultiSelect == true, Multi=s.MultiSelect == true, Search=true, Callback=s.Callback})
+                return sec:AddDropdown(nil, {
+                    Text=s.Name or s.Title or "Dropdown",
+                    Values=opts,
+                    Default=s.Default,
+                    Selected=s.MultiSelect == true,
+                    Multi=s.MultiSelect == true,
+                    Search=true,
+                    Callback=callback,
+                })
             end)
             if not ok or not ret then warn("[NhoiiiX Nousigi] Dropdown create failed:", ret); return {SetValue=function() end, GetValue=function() return nil end, GetNewList=function() end} end
-            return { SetValue=function(_,v) if ret.SetValue then ret.SetValue(v) end end, GetValue=function() return ret.GetValue and ret.GetValue() end, GetNewList=function(_,v) if ret.GetNewList then ret.GetNewList(v) end end }
+            return {
+                SetValue=function(_,v) if ret.SetValue then ret.SetValue(v) end end,
+                GetValue=function() return ret.GetValue and ret.GetValue() end,
+                GetNewList=function(_,v) if ret.GetNewList then ret.GetNewList(v) end end,
+            }
         end
         table.insert(self._tabs, tab)
         return tab
