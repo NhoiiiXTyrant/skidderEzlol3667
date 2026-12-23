@@ -19,7 +19,7 @@ local T1UIColor = {
 	["Border Color"] = Color3.fromRGB(0, 170, 255),
 	["Click Effect Color"] = Color3.fromRGB(230, 230, 230),
 	["Setting Icon Color"] = Color3.fromRGB(230, 230, 230),
-	["Logo Image"] = "rbxassetid://96220014754961",
+	["Logo Image"] = "rbxassetid://75850663384500",
 	["Search Icon Color"] = Color3.fromRGB(240, 240, 230),
 	["Search Icon Highlight Color"] = Color3.fromRGB(0, 170, 255),
 	["GUI Text Color"] = Color3.fromRGB(235, 235, 230),
@@ -682,6 +682,7 @@ function Library:CreateWindow(Setting)
 	ControlTitle.Size = UDim2.new(1, 0, 0, 25)
 	ControlTitle.Font = Enum.Font.GothamBold
 	ControlTitle.Text = TitleNameMain
+    ControlTitle.Visible = false
 	ControlTitle.TextSize = 14.000
 	ControlTitle.TextXAlignment = Enum.TextXAlignment.Left
 	ControlTitle.TextColor3 = getgenv().UIColor["GUI Text Color"]
@@ -1156,24 +1157,6 @@ function Library:CreateWindow(Setting)
 				end
 			end
 		end)
-
-        -- Keep the main Farming page easy to find after all tabs are created.
-        if Page_Name == "Farming" then
-            PageName.LayoutOrder = 1
-            task.defer(function()
-                pcall(function()
-                    UIPage:JumpTo(PageContainer)
-                    for _, item in ipairs(ControlList:GetChildren()) do
-                        if item:IsA("Frame") and item:FindFirstChild("Frame") and item.Frame:FindFirstChild("Line") then
-                            local marker = item.Frame.Line:FindFirstChild("PageInLine")
-                            if marker then
-                                marker.BackgroundTransparency = (item == PageName) and 0 or 1
-                            end
-                        end
-                    end
-                end)
-            end)
-        end
 
 		local pageFunction = {}
 
@@ -5100,7 +5083,7 @@ local A = (function()
 	function API.CreateMain(_)
 		local Window = Library:MakeWindow({
 			Title = "NhoiiiX Hub : Blox Fruits",
-			SubTitle = "NhoiiiX",
+			SubTitle = "",
 			ScriptFolder = "Banana Cat Hub",
 		})
 		API.Window = Window
@@ -34071,13 +34054,6 @@ end)
 a.CreateButton({ Title = "Copy Config" }, function()
 	setclipboard(b((HttpService:JSONDecode(readfile(FolderName .. "/" .. SaveFileName)))))
 	A.CreateNoti({ Title = "NhoiiiX Hub", Desc = "Successfully Copy Config", ShowTime = 5 })
-end)
-a.CreateBind({ Title = "Toggle GUI", Key = Enum.KeyCode.LeftControl }, function()
-	if A.Window then
-		pcall(function()
-			A.Window:Minimize()
-		end)
-	end
 end)
 spawn(function()
 	pcall(function()
