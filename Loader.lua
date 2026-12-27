@@ -93,7 +93,7 @@ local function __Init_ExecutorPolyfills()
         local cd = tonumber(cooldownSec) or 20
         if not warnCooldowns[key] or (now - warnCooldowns[key]) >= cd then
             warnCooldowns[key] = now
-            warn("[NhoiiiX Hub] " .. tostring(msg))
+            warn("[RealKid Hub] " .. tostring(msg))
         end
     end
 
@@ -438,7 +438,7 @@ end
 
 function Library:CreateWindow(o)
 	o = o or {}
-	local name = o.Name or "NhoiiiX Hub"
+	local name = o.Name or "realkidHub"
 	local subtitle = o.Subtitle or "premium"
 	local themePair = Library.Themes[o.Theme or "Violet"] or Library.Themes.Violet
 	local accent = o.Accent or themePair[1]
@@ -452,9 +452,9 @@ function Library:CreateWindow(o)
 	end
 
 	local env = (getgenv and getgenv()) or _G
-	if env.__NhoiiiX Hub then
+	if env.__realkidHub then
 		pcall(function()
-			env.__NhoiiiX Hub:Destroy()
+			env.__realkidHub:Destroy()
 		end)
 	end
 
@@ -470,7 +470,7 @@ function Library:CreateWindow(o)
 		IsMobile = isTouchDevice,
 		ThemeName = o.Theme or "Violet",
 	}
-	env.__NhoiiiX Hub = Window
+	env.__realkidHub = Window
 	table.insert(Library.Windows, Window)
 
 	local function connect(signal, fn)
@@ -1389,17 +1389,6 @@ function Library:CreateWindow(o)
 		fab.Visible = true
 		fab.Size = UDim2.fromOffset(fabSize, fabSize)
 		if v then
-			-- Do not leave a Hub search/config textbox focused when the window opens.
-			-- A focused TextBox can consume Z/X/C/V/F before the game receives them.
-			for _, item in ipairs(gui:GetDescendants()) do
-				if item:IsA("TextBox") then
-					pcall(function()
-						if item:IsFocused() then
-							item:ReleaseFocus()
-						end
-					end)
-				end
-			end
 			holder.BackgroundTransparency = baseTransparency
 			holderStroke.Transparency = 0.15
 			applyEffect()
@@ -1484,8 +1473,8 @@ function Library:CreateWindow(o)
 		end
 		stopEffect()
 		gui:Destroy()
-		if env.__NhoiiiX Hub == Window then
-			env.__NhoiiiX Hub = nil
+		if env.__realkidHub == Window then
+			env.__realkidHub = nil
 		end
 	end
 
@@ -18114,7 +18103,7 @@ Route_Sea1ColosseumCrowdFavorite = function(__up)
             r29[5] = r23
             r29[6] = r24
             r29[7] = r26
-            return __up[4][1](nil, r29, "NhoiiiX Hub • Báo cáo tài khoản")
+            return __up[4][1](nil, r29, "RealKid Hub • Báo cáo tài khoản")
         else
             return false, "Dữ liệu nhân vật chưa tải"
         end
@@ -29544,7 +29533,7 @@ SeaEvent_Fn_772 = function(__up)
                 r3(r4, false)
                 r3 = __up[2][1]
                 r3, r4 = r3.Notify, r3
-                r5 = { Title = "NhoiiiX Hub Craft" }
+                r5 = { Title = "RealKid Hub Craft" }
                 r7 = __up[3][1]("Đã có Shark Anchor hoặc Monster Magnet. Đã dừng tự chế.")
                 r5.Text = r7
                 r5.Duration = 5
@@ -29734,7 +29723,7 @@ SeaEvent_Fn_7765 = function(__up)
                                             r5 = { Title = "Thông Báo Quan Trọng" }
                                             r7 = __up[9][1]("Đai " .. r2 .. " không hỗ trợ tự động. Anh em tự làm tay nhé!")
                                             r5.Text = r7
-                                            r5.Image = "rbxassetid://96220014754961"
+                                            r5.Image = "rbxassetid://114068673712171"
                                             r5.Duration = 10
                                             r3(r4, r5)
                                             r10 = _G
@@ -29787,7 +29776,7 @@ SeaEvent_Fn_7765 = function(__up)
                                             r5 = { Title = "Auto Dojo" }
                                             r7 = __up[9][1]("Bắt đầu farm nhiệm vụ đai: " .. r2)
                                             r5.Text = r7
-                                            r5.Image = "rbxassetid://96220014754961"
+                                            r5.Image = "rbxassetid://114068673712171"
                                             r5.Duration = 5
                                             r3(r4, r5)
                                             _pc8 = 12700223
@@ -29797,7 +29786,7 @@ SeaEvent_Fn_7765 = function(__up)
                                             r5 = { Title = "Auto Dojo" }
                                             r7 = __up[9][1]("Đã hoàn thành đai " .. r2 .. "! Đang lấy đai mới...")
                                             r5.Text = r7
-                                            r5.Image = "rbxassetid://96220014754961"
+                                            r5.Image = "rbxassetid://114068673712171"
                                             r5.Duration = 5
                                             r3(r4, r5)
                                             r8 = {}
@@ -34585,7 +34574,7 @@ Raid_Fn_3234 = function(__up)
                                     r4 = { Title = "THÀNH CÔNG" }
                                     r6 = __up[7][1]("Chúc Mừng! Bạn Đã Sở Hữu Soul Guitar.")
                                     r4.Text = r6
-                                    r4.Image = "rbxassetid://96220014754961"
+                                    r4.Image = "rbxassetid://114068673712171"
                                     r4.Duration = 5
                                     r2(r3, r4)
                                 else
@@ -34594,7 +34583,7 @@ Raid_Fn_3234 = function(__up)
                                     r4 = { Title = "THẤT BẠI" }
                                     r6 = __up[7][1]("Chưa Đủ Nguyên Liệu (Bones, Ecto, Dark Frag, Frags)!")
                                     r4.Text = r6
-                                    r4.Image = "rbxassetid://96220014754961"
+                                    r4.Image = "rbxassetid://114068673712171"
                                     r4.Duration = 7
                                     r2(r3, r4)
                                 end
@@ -38741,7 +38730,7 @@ OnUI_AutoRelicDragoTrial = function(__up)
             r5 = { Title = "Hệ Thống Draco" }
             r7 = __up[4][1]("Đang up Draco, lưu ý KHÔNG tắt chức năng up tộc Rồng!")
             r5.Text = r7
-            r5.Image = "rbxassetid://96220014754961"
+            r5.Image = "rbxassetid://114068673712171"
             r5.Duration = 5
             r3(r4, r5)
         elseif _G.AutoDracoFully then
@@ -66712,7 +66701,7 @@ Fruit_Fn_4480 = function(__up)
                     end
                     r5 = r5(r6, r4)
                     if r5 then
-                        return __up[2][1]("🍎 Đã cất trái: " .. arg1 .. "\nĐộ hiếm: " .. r4, nil, "NhoiiiX Hub • Trái đã cất")
+                        return __up[2][1]("🍎 Đã cất trái: " .. arg1 .. "\nĐộ hiếm: " .. r4, nil, "RealKid Hub • Trái đã cất")
                     else
                         return false
                     end
@@ -70185,10 +70174,10 @@ ESP_Fn_3592 = function(__up)
                 elseif _pc2 == 21400125 then
                     r13 = __up[2][1]
                     r13, r14 = r13.Notify, r13
-                    r15 = { Title = "NhoiiiX Hub" }
+                    r15 = { Title = "RealKid Hub" }
                     r17 = __up[3][1]("Đang hop server tìm berry")
                     r15.Text = r17
-                    r15.Image = "rbxassetid://96220014754961"
+                    r15.Image = "rbxassetid://114068673712171"
                     r15.Duration = 5
                     r13(r14, r15)
                     r18 = task.wait
@@ -71637,7 +71626,7 @@ ServerHop_Fn_6816 = function(__up)
         else
             r9 = {}
             v6 = r9
-            r9.username = "NhoiiiX Hub"
+            r9.username = "RealKid Hub"
             v6.avatar_url = "https://tr.rbxcdn.com/180DAY-d5470ba3b1b29648c7ac8e16fb89ce36/150/150/Image/Png/noFilter"
             r9 = {}
             r10 = {}
@@ -71649,7 +71638,7 @@ ServerHop_Fn_6816 = function(__up)
             else
                 r8 = r9
                 r9 = r10
-                r10 = "NhoiiiX Hub Notification"
+                r10 = "RealKid Hub Notification"
             end
             r9.title = r10
             r9.color = 39423
@@ -71696,7 +71685,7 @@ ServerHop_Fn_6816 = function(__up)
                 r10[3] = r14
             end
             r9.fields = r10
-            r12 = { text = "NhoiiiX Hub" }
+            r12 = { text = "RealKid Hub" }
             r9.footer = r12
             r14 = os.date
             r14 = r14("!%Y-%m-%dT%H:%M:%SZ")
@@ -85246,7 +85235,7 @@ OnBtn_JoinOurDiscordCommunityToReceiveInfo = function(__up)
     return function()
         local r2, r3, r4, r6
         r2 = setclipboard
-        r2("https://discord.gg/vtgWe5V9bd")
+        r2("https://discord.gg/s8R9b5NfsU")
         r2 = __up[1][1]
         r2, r3 = r2.Notify, r2
         r4 = { Title = "Thành Công" }
@@ -85479,7 +85468,7 @@ UI_Fn_1888 = function(__up)
         r4 = { Title = "Redeem Hoàn Tất!" }
         r6 = __up[2][1]("Đã thử nhập toàn bộ code trong danh sách.")
         r4.Text = r6
-        r4.Image = "rbxassetid://96220014754961"
+        r4.Image = "rbxassetid://114068673712171"
         r4.Duration = 5
         r2(r3, r4)
         return
@@ -86287,7 +86276,7 @@ UI_Fn_7991 = function(__up)
         r4 = { Title = "Bắt Đầu Nhập Code" }
         r6 = __up[2][1]("Vui lòng không tắt Hub. Đang cày code...")
         r4.Text = r6
-        r4.Image = "rbxassetid://96220014754961"
+        r4.Image = "rbxassetid://114068673712171"
         r4.Duration = 3
         r2(r3, r4)
         return
@@ -108059,7 +108048,7 @@ Hub_Main = function(__up)
         _R[651] = { Title = "Script Đã Tải Xong" }
         _R[653] = _R[92]("Thank For Used NhoiiiX Hub")
         _R[651].Text = _R[653]
-        _R[651].Image = "rbxassetid://96220014754961"
+        _R[651].Image = "rbxassetid://114068673712171"
         _R[651].Duration = 5
         _R[649](_R[650], _R[651])
         _R[654] = task.spawn
