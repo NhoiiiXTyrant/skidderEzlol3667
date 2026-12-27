@@ -492,7 +492,8 @@ function Library:CreateWindow(o)
 		Name = name,
 		ResetOnSpawn = false,
 		IgnoreGuiInset = false,
-		DisplayOrder = 999,
+		-- Keep the Hub below Roblox mobile touch controls.
+		DisplayOrder = -1,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	})
 	mount(gui)
@@ -3212,7 +3213,10 @@ if not I then
 I=E("ScreenGui",H,q,{
 IgnoreGuiInset=true
 })
-end local J=function(
+end
+-- Keep the secondary library below Roblox mobile touch controls as well.
+I.DisplayOrder=-1
+local J=function(
 
 J, K, L, M, ...)
 local N=TweenInfo.new(M,EasingStyle or Enum.EasingStyle.Quint,...)
