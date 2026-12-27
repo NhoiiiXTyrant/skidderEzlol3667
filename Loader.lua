@@ -397,16 +397,10 @@ local function bindDrag(handle, onBegin, onMove, onEnd)
 end
 
 local function mount(gui)
-	local ok = pcall(function()
-		if gethui then
-			gui.Parent = gethui()
-		else
-			gui.Parent = CoreGui
-		end
-	end)
-	if not ok or not gui.Parent then
-		gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	end
+	-- Mobile compatibility: keep Hub ScreenGuis in PlayerGui so their touch
+	-- hit-testing and DisplayOrder are ordered with Roblox's TouchGui.
+	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	gui.Parent = playerGui
 end
 
 local function ripple(button, x, scale)
@@ -492,7 +486,6 @@ function Library:CreateWindow(o)
 		Name = name,
 		ResetOnSpawn = false,
 		IgnoreGuiInset = false,
-		-- Keep the Hub below Roblox mobile touch controls.
 		DisplayOrder = -1,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	})
@@ -2765,15 +2758,9 @@ local n=l.Heartbeat
 local o=m.LocalPlayer
 local p=o:GetMouse()
 
-local q=(function()
-if type(gethui)=="function"then
-local ok,res=pcall(gethui)
-if ok and res then return res end
-end
-local ok,cg=pcall(function()return g.CoreGui end)
-if ok and cg then return cg end
-return o:WaitForChild("PlayerGui")
-end)()
+-- Mobile compatibility: parent the secondary Hub UI to PlayerGui too,
+-- allowing Roblox TouchGui to remain above it for skill-button taps.
+local q=o:WaitForChild("PlayerGui")
 
 local r={
 Darker={
@@ -3214,9 +3201,7 @@ I=E("ScreenGui",H,q,{
 IgnoreGuiInset=true
 })
 end
--- Keep the secondary library below Roblox mobile touch controls as well.
-I.DisplayOrder=-1
-local J=function(
+I.DisplayOrder=-1 local J=function(
 
 J, K, L, M, ...)
 local N=TweenInfo.new(M,EasingStyle or Enum.EasingStyle.Quint,...)
