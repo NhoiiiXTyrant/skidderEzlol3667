@@ -1389,6 +1389,17 @@ function Library:CreateWindow(o)
 		fab.Visible = true
 		fab.Size = UDim2.fromOffset(fabSize, fabSize)
 		if v then
+			-- Do not leave a Hub search/config textbox focused when the window opens.
+			-- A focused TextBox can consume Z/X/C/V/F before the game receives them.
+			for _, item in ipairs(gui:GetDescendants()) do
+				if item:IsA("TextBox") then
+					pcall(function()
+						if item:IsFocused() then
+							item:ReleaseFocus()
+						end
+					end)
+				end
+			end
 			holder.BackgroundTransparency = baseTransparency
 			holderStroke.Transparency = 0.15
 			applyEffect()
