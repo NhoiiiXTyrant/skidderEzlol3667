@@ -542,8 +542,14 @@ function Library:CreateWindow(o)
 		mainScale.Scale = math.max(0.45, math.min(scale, (viewport.X - 24) / W, (viewport.Y - 24) / H))
 		local dx = math.max(0, (viewport.X - W * mainScale.Scale) / 2)
 		local dy = math.max(0, (viewport.Y - H * mainScale.Scale) / 2)
-		holder.Position = UDim2.new(0.5, math.clamp(holder.Position.X.Offset, -dx, dx),
-			0.5, math.clamp(holder.Position.Y.Offset, -dy, dy))
+		if isTouchDevice then
+			-- Keep the Hub in the upper-left corner on touch devices so it does not
+			-- cover the game's mobile skill/action buttons along the right/bottom edges.
+			holder.Position = UDim2.fromOffset(W * mainScale.Scale / 2 + 8, H * mainScale.Scale / 2 + 8)
+		else
+			holder.Position = UDim2.new(0.5, math.clamp(holder.Position.X.Offset, -dx, dx),
+				0.5, math.clamp(holder.Position.Y.Offset, -dy, dy))
+		end
 	end
 	local function watchViewport()
 		if viewportConnection then viewportConnection:Disconnect() end
