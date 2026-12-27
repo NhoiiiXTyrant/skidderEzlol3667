@@ -397,10 +397,16 @@ local function bindDrag(handle, onBegin, onMove, onEnd)
 end
 
 local function mount(gui)
-	-- Mobile compatibility: keep Hub ScreenGuis in PlayerGui so their touch
-	-- hit-testing and DisplayOrder are ordered with Roblox's TouchGui.
-	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
-	gui.Parent = playerGui
+	local ok = pcall(function()
+		if gethui then
+			gui.Parent = gethui()
+		else
+			gui.Parent = CoreGui
+		end
+	end)
+	if not ok or not gui.Parent then
+		gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	end
 end
 
 local function ripple(button, x, scale)
@@ -486,7 +492,7 @@ function Library:CreateWindow(o)
 		Name = name,
 		ResetOnSpawn = false,
 		IgnoreGuiInset = false,
-		DisplayOrder = -1,
+		DisplayOrder = 999,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	})
 	mount(gui)
@@ -536,14 +542,8 @@ function Library:CreateWindow(o)
 		mainScale.Scale = math.max(0.45, math.min(scale, (viewport.X - 24) / W, (viewport.Y - 24) / H))
 		local dx = math.max(0, (viewport.X - W * mainScale.Scale) / 2)
 		local dy = math.max(0, (viewport.Y - H * mainScale.Scale) / 2)
-		if isTouchDevice then
-			-- Keep the Hub in the upper-left corner on touch devices so it does not
-			-- cover the game's mobile skill/action buttons along the right/bottom edges.
-			holder.Position = UDim2.fromOffset(W * mainScale.Scale / 2 + 8, H * mainScale.Scale / 2 + 8)
-		else
-			holder.Position = UDim2.new(0.5, math.clamp(holder.Position.X.Offset, -dx, dx),
-				0.5, math.clamp(holder.Position.Y.Offset, -dy, dy))
-		end
+		holder.Position = UDim2.new(0.5, math.clamp(holder.Position.X.Offset, -dx, dx),
+			0.5, math.clamp(holder.Position.Y.Offset, -dy, dy))
 	end
 	local function watchViewport()
 		if viewportConnection then viewportConnection:Disconnect() end
@@ -2758,9 +2758,15 @@ local n=l.Heartbeat
 local o=m.LocalPlayer
 local p=o:GetMouse()
 
--- Mobile compatibility: parent the secondary Hub UI to PlayerGui too,
--- allowing Roblox TouchGui to remain above it for skill-button taps.
-local q=o:WaitForChild("PlayerGui")
+local q=(function()
+if type(gethui)=="function"then
+local ok,res=pcall(gethui)
+if ok and res then return res end
+end
+local ok,cg=pcall(function()return g.CoreGui end)
+if ok and cg then return cg end
+return o:WaitForChild("PlayerGui")
+end)()
 
 local r={
 Darker={
@@ -3200,8 +3206,7 @@ if not I then
 I=E("ScreenGui",H,q,{
 IgnoreGuiInset=true
 })
-end
-I.DisplayOrder=-1 local J=function(
+end local J=function(
 
 J, K, L, M, ...)
 local N=TweenInfo.new(M,EasingStyle or Enum.EasingStyle.Quint,...)
@@ -99843,7 +99848,7 @@ Hub_Main = function(__up)
         BringEnemy = _R[511]
         _R[511] = Fn_Useskills
         Useskills = _R[511]
-        __Init_SilentAimHook()
+        -- __Init_SilentAimHook() -- tạm tắt để test lỗi skill
         _R[511] = Plain_Combat_GetClosestEnemy
         GetConnectionEnemies = _R[511]
         _R[511] = Plain_Perf_LowCpuMode
