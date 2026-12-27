@@ -93,7 +93,7 @@ local function __Init_ExecutorPolyfills()
         local cd = tonumber(cooldownSec) or 20
         if not warnCooldowns[key] or (now - warnCooldowns[key]) >= cd then
             warnCooldowns[key] = now
-            warn("[RealKid Hub] " .. tostring(msg))
+            warn("[NhoiiiX Hub] " .. tostring(msg))
         end
     end
 
@@ -438,7 +438,7 @@ end
 
 function Library:CreateWindow(o)
 	o = o or {}
-	local name = o.Name or "realkidHub"
+	local name = o.Name or "NhoiiiX Hub"
 	local subtitle = o.Subtitle or "premium"
 	local themePair = Library.Themes[o.Theme or "Violet"] or Library.Themes.Violet
 	local accent = o.Accent or themePair[1]
@@ -452,9 +452,9 @@ function Library:CreateWindow(o)
 	end
 
 	local env = (getgenv and getgenv()) or _G
-	if env.__realkidHub then
+	if env.__NhoiiiX Hub then
 		pcall(function()
-			env.__realkidHub:Destroy()
+			env.__NhoiiiX Hub:Destroy()
 		end)
 	end
 
@@ -470,7 +470,7 @@ function Library:CreateWindow(o)
 		IsMobile = isTouchDevice,
 		ThemeName = o.Theme or "Violet",
 	}
-	env.__realkidHub = Window
+	env.__NhoiiiX Hub = Window
 	table.insert(Library.Windows, Window)
 
 	local function connect(signal, fn)
@@ -835,7 +835,7 @@ function Library:CreateWindow(o)
 	corner(new("ImageLabel", {
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
-		Image = "rbxassetid://96220014754961",
+		Image = "rbxassetid://114068673712171",
 		Parent = logo,
 	}), 999)
 
@@ -1329,7 +1329,7 @@ function Library:CreateWindow(o)
 	corner(new("ImageLabel", {
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
-		Image = "rbxassetid://96220014754961",
+		Image = "rbxassetid://114068673712171",
 		Parent = fab,
 	}), 999)
 
@@ -1473,8 +1473,8 @@ function Library:CreateWindow(o)
 		end
 		stopEffect()
 		gui:Destroy()
-		if env.__realkidHub == Window then
-			env.__realkidHub = nil
+		if env.__NhoiiiX Hub == Window then
+			env.__NhoiiiX Hub = nil
 		end
 	end
 
@@ -17269,7 +17269,7 @@ Hop_InitServerHopTab = function(__up)
                     _R[47] = _R[45]
                     _R[47], _R[48] = _R[47].MakeWindow, _R[47]
                     _R[49] = {
-                        Title = "RealKid Hub",
+                        Title = "NhoiiiX Hub",
                         SubTitle = "Menu Hop",
                         ScriptFolder = _R[46],
                     }
@@ -18103,7 +18103,7 @@ Route_Sea1ColosseumCrowdFavorite = function(__up)
             r29[5] = r23
             r29[6] = r24
             r29[7] = r26
-            return __up[4][1](nil, r29, "RealKid Hub • Báo cáo tài khoản")
+            return __up[4][1](nil, r29, "NhoiiiX Hub • Báo cáo tài khoản")
         else
             return false, "Dữ liệu nhân vật chưa tải"
         end
@@ -29533,7 +29533,7 @@ SeaEvent_Fn_772 = function(__up)
                 r3(r4, false)
                 r3 = __up[2][1]
                 r3, r4 = r3.Notify, r3
-                r5 = { Title = "RealKid Hub Craft" }
+                r5 = { Title = "NhoiiiX Hub Craft" }
                 r7 = __up[3][1]("Đã có Shark Anchor hoặc Monster Magnet. Đã dừng tự chế.")
                 r5.Text = r7
                 r5.Duration = 5
@@ -66701,7 +66701,7 @@ Fruit_Fn_4480 = function(__up)
                     end
                     r5 = r5(r6, r4)
                     if r5 then
-                        return __up[2][1]("🍎 Đã cất trái: " .. arg1 .. "\nĐộ hiếm: " .. r4, nil, "RealKid Hub • Trái đã cất")
+                        return __up[2][1]("🍎 Đã cất trái: " .. arg1 .. "\nĐộ hiếm: " .. r4, nil, "NhoiiiX Hub • Trái đã cất")
                     else
                         return false
                     end
@@ -70174,7 +70174,7 @@ ESP_Fn_3592 = function(__up)
                 elseif _pc2 == 21400125 then
                     r13 = __up[2][1]
                     r13, r14 = r13.Notify, r13
-                    r15 = { Title = "RealKid Hub" }
+                    r15 = { Title = "NhoiiiX Hub" }
                     r17 = __up[3][1]("Đang hop server tìm berry")
                     r15.Text = r17
                     r15.Image = "rbxassetid://96220014754961"
@@ -71626,7 +71626,7 @@ ServerHop_Fn_6816 = function(__up)
         else
             r9 = {}
             v6 = r9
-            r9.username = "RealKid Hub"
+            r9.username = "NhoiiiX Hub"
             v6.avatar_url = "https://tr.rbxcdn.com/180DAY-d5470ba3b1b29648c7ac8e16fb89ce36/150/150/Image/Png/noFilter"
             r9 = {}
             r10 = {}
@@ -71638,7 +71638,7 @@ ServerHop_Fn_6816 = function(__up)
             else
                 r8 = r9
                 r9 = r10
-                r10 = "RealKid Hub Notification"
+                r10 = "NhoiiiX Hub Notification"
             end
             r9.title = r10
             r9.color = 39423
@@ -71685,7 +71685,7 @@ ServerHop_Fn_6816 = function(__up)
                 r10[3] = r14
             end
             r9.fields = r10
-            r12 = { text = "RealKid Hub" }
+            r12 = { text = "NhoiiiX Hub" }
             r9.footer = r12
             r14 = os.date
             r14 = r14("!%Y-%m-%dT%H:%M:%SZ")
@@ -85235,7 +85235,7 @@ OnBtn_JoinOurDiscordCommunityToReceiveInfo = function(__up)
     return function()
         local r2, r3, r4, r6
         r2 = setclipboard
-        r2("https://discord.gg/s8R9b5NfsU")
+        r2("https://discord.gg/vtgWe5V9bd")
         r2 = __up[1][1]
         r2, r3 = r2.Notify, r2
         r4 = { Title = "Thành Công" }
@@ -100751,7 +100751,7 @@ Hub_Main = function(__up)
         _R[515] = _R[87]
         _R[515], _R[516] = _R[515].CreateWindow, _R[515]
         _R[517] = {
-            Name = "RealKid Hub",
+            Name = "NhoiiiX Hub",
             Subtitle = "Blox Fruits",
             Theme = "Ice",
         }
@@ -100770,7 +100770,7 @@ Hub_Main = function(__up)
                 if win and type(win.Notify) == "function" then
                     local tText = type(tr) == "function" and tr(tostring(text or "")) or tostring(text or "")
                     win:Notify({
-                        Title = tostring(title or "RealKid Hub"),
+                        Title = tostring(title or "NhoiiiX Hub"),
                         Text = tText,
                         Duration = tonumber(duration) or 5,
                     })
@@ -100814,7 +100814,7 @@ Hub_Main = function(__up)
         _R[512] = _R[511]
         _R[512], _R[513] = _R[512].AddParagraph, _R[512]
         _R[514] = {
-            Title = "RealKid Hub | Community",
+            Title = "NhoiiiX Hub | Community",
             Text = "Join our discord community to receive information about the next update",
         }
         _R[512](_R[513], _R[514])
@@ -108046,7 +108046,7 @@ Hub_Main = function(__up)
         _R[649] = _R[98]
         _R[649], _R[650] = _R[649].Notify, _R[649]
         _R[651] = { Title = "Script Đã Tải Xong" }
-        _R[653] = _R[92]("Thank For Used RealKid Hub")
+        _R[653] = _R[92]("Thank For Used NhoiiiX Hub")
         _R[651].Text = _R[653]
         _R[651].Image = "rbxassetid://96220014754961"
         _R[651].Duration = 5
