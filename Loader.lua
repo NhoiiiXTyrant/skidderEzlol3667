@@ -33503,11 +33503,19 @@ Raid_Fn_1128 = function(__up)
         if GetBP("Special Microchip") then
             return true
         end
-        local pg = plr and plr:FindFirstChild("PlayerGui")
-        local mainGui = pg and pg:FindFirstChild("Main")
-        local topList = mainGui and mainGui:FindFirstChild("TopHUDList")
-        local raidTimer = topList and topList:FindFirstChild("RaidTimer")
-        if raidTimer and raidTimer.Visible then
+        -- vừa mua hụt thì đợi, không gọi server / lôi trái liên tục
+        if tick() < (_G.RealKidFruitChipRetryAt or 0) then
+            return false
+        end
+
+        local function inRaid()
+            local pg = plr and plr:FindFirstChild("PlayerGui")
+            local mainGui = pg and pg:FindFirstChild("Main")
+            local topList = mainGui and mainGui:FindFirstChild("TopHUDList")
+            local raidTimer = topList and topList:FindFirstChild("RaidTimer")
+            return raidTimer ~= nil and raidTimer.Visible
+        end
+        if inRaid() then
             return false
         end
 
@@ -33516,22 +33524,10 @@ Raid_Fn_1128 = function(__up)
         end
         local env = (type(getgenv) == "function" and getgenv()) or _G
         local chip = _G.SelectChip or (env.Flags and env.Flags.SelectChip) or "Ice"
-        if not chip or chip == "" then
+        if chip == "" then
             chip = "Ice"
         end
         local needSpecial = (chip == "Dough" or chip == "Phoenix")
-
-        local offer = nil
-        local raidsInst = replicated:FindFirstChild("Raids") or replicated:WaitForChild("Raids", 3)
-        if raidsInst then
-            local okReq, raidsMod = pcall(require, raidsInst)
-            if okReq and type(raidsMod) == "table" and type(raidsMod.chipOffer) == "function" then
-                local okOffer, res = pcall(raidsMod.chipOffer, chip)
-                if okOffer then
-                    offer = res
-                end
-            end
-        end
 
         local remotes = replicated:FindFirstChild("Remotes")
         local comm = remotes and remotes:FindFirstChild("CommF_")
@@ -33539,130 +33535,156 @@ Raid_Fn_1128 = function(__up)
             return false
         end
 
-        local function tryUseBackpackFruit(fruitTool)
-            if not fruitTool then return false end
-            local char = plr.Character
-            local hum = char and char:FindFirstChildOfClass("Humanoid")
-            if hum and fruitTool.Parent ~= char then
-                pcall(function() hum:EquipTool(fruitTool) end)
-                task.wait(0.1)
-            end
-            pcall(function()
-                comm:InvokeServer("RaidsNpc", "Select", chip, "Fruit", fruitTool)
-            end)
-            if GetBP("Special Microchip") then return true end
-            pcall(function()
-                comm:InvokeServer("RaidsNpc", "Select", chip, "Fruit")
-            end)
-            if GetBP("Special Microchip") then return true end
-            pcall(function()
-                comm:InvokeServer("RaidsNpc", "Select", chip)
-            end)
-            return GetBP("Special Microchip") ~= nil
-        end
-
-        local heldFruit = __up[2][1](offer)
-        if heldFruit and tryUseBackpackFruit(heldFruit) then
-            return true
-        end
-
-        local priceByName = {}
-        local okGF, allFruits = pcall(function() return comm:InvokeServer("GetFruits") end)
-        if okGF and type(allFruits) == "table" then
-            for _, info in pairs(allFruits) do
-                if type(info) == "table" and info.Name and tonumber(info.Price) then
-                    priceByName[info.Name] = tonumber(info.Price)
-                end
-            end
-        end
-
-        local candidates = {}
-        local seenFruit = {}
-        local function addCandidate(name, price)
-            if type(name) ~= "string" or name == "" or seenFruit[name] then return end
-            local p = tonumber(price) or priceByName[name]
-            if not p or p <= 0 then return end
-            local eligible = needSpecial and (p > 1000000 and p < 2000000) or (not needSpecial and p <= 1000000)
-            if eligible then
-                seenFruit[name] = true
-                candidates[#candidates + 1] = { Name = name, Price = p }
-            end
-        end
-
-        if type(GetInventoryByType) == "function" then
-            local okInv, invList = pcall(GetInventoryByType, "Blox Fruit")
-            if okInv and type(invList) == "table" then
-                for _, item in pairs(invList) do
-                    if type(item) == "table" and (item.Count == nil or item.Count > 0) then
-                        addCandidate(item.Name, item.Price or item.Value)
-                    end
-                end
-            end
-        end
-        local okOldInv, oldFruits = pcall(function() return comm:InvokeServer("getInventoryFruits") end)
-        if okOldInv and type(oldFruits) == "table" then
-            for _, item in pairs(oldFruits) do
-                if type(item) == "table" then
-                    addCandidate(item.Name, item.Price or item.Value)
-                end
-            end
-        end
-
-        table.sort(candidates, function(a, b) return a.Price < b.Price end)
-
-        for _, cand in ipairs(candidates) do
-            if not _G.Auto_BuyChipFruit then break end
-            if GetBP("Special Microchip") then return true end
-            local prevStore = _G.AutoStoreFruit
-            local prevStoreFlag = _G.StoreF
-            -- Temporarily pause auto-store so loaded fruit isn't immediately stored back.
-            _G.AutoStoreFruit = false
-            _G.StoreF = false
-            local loadedOk = pcall(function()
-                return comm:InvokeServer("LoadFruit", cand.Name)
-            end)
-            if loadedOk then
-                task.wait(0.4)
-                local tool = __up[2][1](offer)
-                if not tool then
-                    local bp = plr:FindFirstChild("Backpack")
-                    local ch = plr.Character
-                    local shortName = cand.Name:match("^([^%-]+)") or cand.Name
-                    for _, cont in ipairs({ ch, bp }) do
-                        if cont then
-                            for _, obj in ipairs(cont:GetChildren()) do
-                                if obj:IsA("Tool") and (obj.Name == cand.Name or string.find(obj.Name, shortName, 1, true) or string.find(obj.Name, "Fruit", 1, true)) then
-                                    tool = obj
-                                    break
-                                end
-                            end
-                        end
-                        if tool then break end
-                    end
-                end
-                if tool and tryUseBackpackFruit(tool) then
-                    _G.AutoStoreFruit = prevStore
-                    _G.StoreF = prevStoreFlag
-                    return true
-                end
-            end
-            _G.AutoStoreFruit = prevStore
-            _G.StoreF = prevStoreFlag
-        end
-
-        local myRoot = __up[1][1]()
         local npcCF = type(GetNpcCFrame) == "function" and GetNpcCFrame("Mysterious Scientist") or nil
         if not npcCF then
             if World2 then
                 npcCF = CFrame.new(-6556, 310, -4749.50684)
             elseif World3 then
                 npcCF = CFrame.new(-5017.40869, 314.844055, -2823.0127)
+            else
+                return false
             end
         end
-        if myRoot and npcCF and (myRoot.Position - npcCF.Position).Magnitude > 150 then
-            _tp(npcCF)
+
+        local function retryAfter(sec, msg)
+            _G.RealKidFruitChipRetryAt = tick() + sec
+            if type(env.__RealKidNotify) == "function" then
+                env.__RealKidNotify("Raid Chip", msg, 5)
+            end
+            return false
         end
-        return GetBP("Special Microchip") ~= nil
+
+        -- bảng giá + danh sách trái trong kho
+        local priceByName, stored = {}, {}
+        local function addPrice(name, price)
+            price = tonumber(price)
+            if type(name) == "string" and price and price > 0 then
+                priceByName[name] = price
+            end
+        end
+        local function addStored(list)
+            if type(list) ~= "table" then return end
+            for _, item in pairs(list) do
+                if type(item) == "table" and type(item.Name) == "string" and (item.Count == nil or item.Count > 0) then
+                    addPrice(item.Name, item.Price or item.Value)
+                    stored[item.Name] = true
+                end
+            end
+        end
+
+        local okShop, shop = pcall(function() return comm:InvokeServer("GetFruits") end)
+        if okShop and type(shop) == "table" then
+            for _, info in pairs(shop) do
+                if type(info) == "table" then addPrice(info.Name, info.Price) end
+            end
+        end
+        if type(GetInventoryByType) == "function" then
+            local okInv, list = pcall(GetInventoryByType, "Blox Fruit")
+            if okInv then addStored(list) end
+        end
+        local okOld, oldList = pcall(function() return comm:InvokeServer("getInventoryFruits") end)
+        if okOld then addStored(oldList) end
+
+        local function eligible(name)
+            local p = priceByName[name]
+            if not p then return false end
+            if needSpecial then
+                return p > 1000000 and p < 2000000
+            end
+            return p < 1000000
+        end
+
+        -- chỉ lấy trái ăn được (có EatRemote) và đúng tầm giá, không đụng kiếm / võ / trái đắt
+        local function findFruit(wanted)
+            for _, box in pairs({ plr.Character, plr:FindFirstChild("Backpack") }) do
+                for _, obj in ipairs(box:GetChildren()) do
+                    if obj:IsA("Tool") and obj:FindFirstChild("EatRemote", true) then
+                        local name = obj:GetAttribute("OriginalName")
+                        if not name then
+                            local short = obj.Name:match("^(.-) Fruit$")
+                            name = short and (short .. "-" .. short) or obj.Name
+                        end
+                        if name == wanted or eligible(name) then
+                            return obj
+                        end
+                    end
+                end
+            end
+            return nil
+        end
+
+        local pick
+        if not findFruit() then
+            for name in pairs(stored) do
+                if eligible(name) and (not pick or priceByName[name] < priceByName[pick]) then
+                    pick = name
+                end
+            end
+            if not pick then
+                return retryAfter(20, needSpecial and "Kho không có trái 1M-2M" or "Kho không có trái dưới 1M")
+            end
+        end
+
+        -- bay tới NPC TRƯỚC rồi mới lấy trái ra, đỡ mất trái dọc đường
+        local deadline = tick() + 40
+        while tick() < deadline do
+            if not _G.Auto_BuyChipFruit then return false end
+            local root = __up[1][1]()
+            if root and (root.Position - npcCF.Position).Magnitude <= 30 then break end
+            pcall(_tp, npcCF)
+            task.wait(0.5)
+        end
+        if not _G.Auto_BuyChipFruit or inRaid() then return false end
+
+        local function buyWith(fruit)
+            local char = plr.Character
+            local hum = char and char:FindFirstChildOfClass("Humanoid")
+            if hum and fruit.Parent ~= char then
+                pcall(function() hum:EquipTool(fruit) end)
+                task.wait(0.3)
+            end
+            for _, args in ipairs({ { "Fruit", fruit }, { "Fruit" }, {} }) do
+                local ok, res = pcall(function()
+                    return comm:InvokeServer("RaidsNpc", "Select", chip, table.unpack(args))
+                end)
+                warn("[RealKid] RaidsNpc", chip, ok, tostring(res))
+                for _ = 1, 10 do
+                    if GetBP("Special Microchip") then return true end
+                    task.wait(0.1)
+                end
+                if not fruit.Parent then break end -- trái đã bị trừ thì không gọi tiếp
+            end
+            return GetBP("Special Microchip") ~= nil
+        end
+
+        -- dùng cờ riêng để chặn auto cất trái (tắt _G.AutoStoreFruit sẽ làm vòng cất thoát hẳn)
+        _G.RealKidFruitBusy = true
+        local ok, bought = pcall(function()
+            local tool = findFruit(pick)
+            if not tool then
+                if not pick then return false end
+                local res = comm:InvokeServer("LoadFruit", pick)
+                local untilTime = tick() + 3
+                repeat
+                    task.wait(0.1)
+                    tool = findFruit(pick)
+                until tool or tick() >= untilTime
+                if not tool then
+                    warn("[RealKid] LoadFruit", pick, tostring(res))
+                    return false
+                end
+            end
+            return buyWith(tool)
+        end)
+        _G.RealKidFruitBusy = false
+
+        if ok and bought then
+            return true
+        end
+        if not ok then
+            warn("[RealKid] mua chip loi:", tostring(bought))
+        end
+        return retryAfter(30, "Mua chip chưa được, 30s nữa thử lại (F9 xem log)")
     end
 end
 
@@ -67534,7 +67556,7 @@ Fruit_Fn_9487 = function(__up)
                 r15 = v2
                 r15, r16 = r15.FindFirstChild, r15
                 r15 = r15(r16, "EatRemote", true)
-                if r15 then
+                if r15 and not _G.RealKidFruitBusy then
                     _pc = 21400215
                 else
                     _pc = 21400071
@@ -100450,7 +100472,7 @@ Hub_Main = function(__up)
         _R[89]["Chọn loại raid từ trái đang dùng"] = "Select the raid type for your equipped fruit"
         _R[89]["Mua chip bằng beli"] = "Buy a raid chip with Beli"
         _R[530] = "Auto-buy raid chips: regular raids use fruits worth up to 1M; Dough/Phoenix use fruits worth over 1M and under 2M."
-        _R[89]["Tự mua chip: raid thường dùng trái ≤1M; Dough/Phoenix dùng trái >1M và <2M."] = _R[530]
+        _R[89]["Tự mua chip: raid thường dùng trái dưới 1M; Dough/Phoenix dùng trái >1M và <2M."] = _R[530]
         _R[89]["Tự đứng vào pad trống"] = "Automatically stand on an empty raid pad"
         _R[89]["Chờ acc đã chọn ở Raid Summon, sau đó tự raid cùng nhau"] = "Wait for the selected accounts at Raid Summon, then raid together"
         _R[89]["Bắt đầu Raid Và Dùng Kill Aura"] = "Start raids and use Kill Aura"
@@ -105136,7 +105158,7 @@ Hub_Main = function(__up)
         _R[540] = { "Auto_BuyChipFruit" }
         _R[538].FarmFlags = _R[540]
         _R[538].Text = "Auto Buy Dungeon Chips [Devil Fruit]"
-        _R[538].Description = "Tự mua chip: raid thường dùng trái ≤1M; Dough/Phoenix dùng trái >1M và <2M."
+        _R[538].Description = "Tự mua chip: raid thường dùng trái dưới 1M; Dough/Phoenix dùng trái >1M và <2M."
         _R[538].Default = false
         _R[538].Flag = "AutoBuyChipFruit"
         _C[369][1] = bit32.bxor(_R[111], 11327286)
